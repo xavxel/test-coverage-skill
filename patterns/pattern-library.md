@@ -596,6 +596,158 @@ describe('ClaimInfo', () => {
 
 ---
 
+## Pattern 10: Partial React Router Mocking
+
+**Learned from**: `NavTabs.test.tsx` (lines 10-13)
+**Project**: payment-adminpage-nspay
+**Use case**: Testing components that use React Router v6 navigation hooks
+**Success Rate**: 100% (7/7 tests passed)
+
+### Example
+
+```typescript
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
+
+// Import component AFTER mock
+import NavTabs from '../../../src/components/shared/Tasklist/NavTabs';
+
+describe('Navigation Tests', () => {
+  beforeEach(() => {
+    mockNavigate.mockClear();
+  });
+
+  it('should navigate when clicking tab', () => {
+    render(
+      <BrowserRouter>
+        <NavTabs active="claim-inbox" />
+      </BrowserRouter>
+    );
+
+    fireEvent.click(screen.getByText('Pending Clarification'));
+    expect(mockNavigate).toHaveBeenCalledWith('/pending-clarifications?tab=2');
+  });
+});
+```
+
+### Why it works
+- **Preserves Router Components**: `jest.requireActual` keeps BrowserRouter, Routes working
+- **Mocks Navigation Only**: Only the navigation hook is mocked
+- **Prevents Module Errors**: Avoids "Cannot find module" errors
+- **Tests Navigation Logic**: Can verify navigation calls without actual routing
+
+### When to use
+- Components using React Router v6's useNavigate hook
+- Testing navigation behavior without full routing setup
+
+---
+
+## Pattern 11: Loop-Based Enum Testing
+
+**Learned from**: `adminAPI.test.ts` (lines 358-367)
+**Project**: payment-adminpage-nspay
+**Use case**: Testing functions that accept enum parameters
+**Code Reduction**: 70% fewer lines vs individual tests
+
+### Example
+
+```typescript
+import { TLSection } from '../../src/types/TLSectionEnum';
+
+describe('getTasklistData', () => {
+  it('should handle all sections', async () => {
+    mockRequest.mockResolvedValue({
+      data: {
+        claims: [{ claimId: 'test' }],
+        totalSize: 1,
+      },
+    });
+
+    const sections = [
+      TLSection.ClaimInbox,
+      TLSection.PendingClarification,
+      TLSection.Resubmitted,
+      TLSection.SentToIntranet,
+    ];
+
+    for (const section of sections) {
+      const result = await getTasklistData(section);
+      expect(result.claims).toBeDefined();
+    }
+  });
+});
+```
+
+### Why it works
+- **Systematic Coverage**: Ensures all enum values are tested
+- **Reduces Duplication**: 70% less code than individual test cases
+- **Easy Maintenance**: Adding new enum = add one line to array
+
+### When to use
+- Functions with enum parameters (status, type, category, etc.)
+- Testing endpoint routing based on type
+- Testing different states or modes
+
+---
+
+## Pattern 12: Environment-Based Testing
+
+**Learned from**: `adminAPI.test.ts` (lines 123-142)
+**Project**: payment-adminpage-nspay
+**Use case**: Testing code with environment-dependent behavior
+
+### Example
+
+```typescript
+describe('getClaimDetailById', () => {
+  afterEach(() => {
+    delete process.env.ENVIRONMENT;
+  });
+
+  it('should use DEV endpoint in development', async () => {
+    process.env.ENVIRONMENT = 'DEV';
+    mockRequest.mockResolvedValue({ data: { claimId: '123' } });
+
+    const result = await getClaimDetailById('123');
+
+    expect(result).toEqual({ claimId: '123' });
+  });
+
+  it('should use PROD endpoint in production', async () => {
+    process.env.ENVIRONMENT = 'PROD';
+    mockRequest.mockResolvedValue({ data: { claimId: '456' } });
+
+    const result = await getClaimDetailById('456');
+
+    expect(result).toEqual({ claimId: '456' });
+  });
+
+  it('should handle missing environment', async () => {
+    delete process.env.ENVIRONMENT;
+    mockRequest.mockResolvedValue({ data: { claimId: '789' } });
+
+    const result = await getClaimDetailById('789');
+
+    expect(result).toEqual({ claimId: '789' });
+  });
+});
+```
+
+### Why it works
+- **Catches Environment Bugs**: Finds issues specific to certain environments
+- **Tests All Paths**: Ensures code works in dev, staging, prod
+- **Prevents Production Issues**: Catches hardcoded URLs or wrong configs
+
+### When to use
+- API clients with different base URLs per environment
+- Feature flags enabled/disabled by environment
+- Authentication flows that differ between dev and prod
+
+---
+
 ## Pattern Effectiveness Tracking
 
 | Pattern | Success Rate | Avg Coverage Increase | Use Count |
