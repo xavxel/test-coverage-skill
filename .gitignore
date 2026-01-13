@@ -1,0 +1,16 @@
+# Runtime/dynamic files
+patterns/.run-counter
+patterns/performance-log.md
+
+# OS files
+.DS_Store
+*.swp
+*~
+
+# Temporary files
+*.tmp
+*.log
+
+# IDE files
+.vscode/
+.idea/

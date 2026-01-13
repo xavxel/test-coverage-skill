@@ -1,0 +1,59 @@
+{
+  "config": {
+    "scanMode": "lazy",
+    "description": "How the skill scans other repos for patterns",
+    "options": {
+      "lazy": "Only read reference test files, never run tests in other repos (RECOMMENDED)",
+      "eager": "Run coverage analysis in other repos to find new high-coverage tests (slower)",
+      "manual": "Only scan when explicitly requested by user",
+      "disabled": "Never scan other repos, use only cached patterns"
+    },
+    "performanceTracking": {
+      "mode": "full",
+      "description": "Level of performance data collection",
+      "modes": {
+        "full": "Track all operations comprehensively - EXPENSIVE, reduces throughput by ~5-10%",
+        "lightweight": "Track only slow operations (npm test, coverage analysis) - Minimal overhead ~1-2%",
+        "off": "No performance tracking - Maximum throughput"
+      },
+      "tip": "⚠️ Full tracking is useful for initial optimization but adds overhead. Switch to 'lightweight' after ~20 runs or when no longer analyzing performance.",
+      "deprecationPath": "full → lightweight (after 20 runs) → off (when stable)"
+    }
+  },
+  "repos": [
+    {
+      "name": "payment-adminpage-nspay",
+      "path": "/Users/zayden/Documents/CodeRepo/NSPAY/onens-esvc-fe-payment-adminpage-nspay",
+      "framework": "jest",
+      "testingLibrary": "@testing-library/react",
+      "coverageThreshold": 85,
+      "referenceTests": [
+        "tests/pages/DetailPage/ClaimInfo.test.tsx",
+        "tests/components/shared/NavTabs.test.tsx",
+        "tests/api/adminAPI.test.ts"
+      ],
+      "notes": "Primary reference repo with excellent patterns for Redux, API testing, and complex components",
+      "active": true,
+      "lastScanned": "2026-01-14",
+      "scanOnStartup": false
+    }
+  ],
+  "instructions": {
+    "howToAddRepos": "To add additional NPM repositories for pattern learning, add a new object to the 'repos' array with the following structure: { name, path, framework, testingLibrary, coverageThreshold, referenceTests, notes, active, scanOnStartup }",
+    "scanMode": "Set 'lazy' (default) to only read test files without running tests. Set 'eager' to run coverage analysis in other repos (slower but finds new patterns). Set 'manual' to only scan when user requests. Set 'disabled' to never scan.",
+    "scanOnStartup": "Set to false (default) to only scan when needed. Set to true to scan this repo every time skill starts (not recommended for performance).",
+    "example": {
+      "name": "your-project-name",
+      "path": "/absolute/path/to/project",
+      "framework": "jest",
+      "testingLibrary": "@testing-library/react",
+      "coverageThreshold": 85,
+      "referenceTests": [
+        "tests/components/Example.test.tsx"
+      ],
+      "notes": "Optional description of this repo's patterns",
+      "active": true,
+      "scanOnStartup": false
+    }
+  }
+}
